@@ -36,7 +36,7 @@ a{color:inherit}
 .etiket{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--uyari-soft);color:var(--uyari);font-size:15px;font-weight:600}
 .etiket i{width:8px;height:8px;border-radius:50%;background:var(--uyari);font-style:normal}
 /* Giriş */
-.giris{display:grid;gap:40px;align-items:center;padding:56px 0 64px}
+.giris{display:grid;gap:40px;align-items:center;padding-top:40px;padding-bottom:56px}
 .giris h1{font-size:clamp(38px,7vw,64px);margin:18px 0 18px}
 .giris .alt{font-size:clamp(18px,2.4vw,21px);color:var(--mute);max-width:560px}
 .giris .eylem{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -84,15 +84,18 @@ a{color:inherit}
 .son h2{color:#fff;font-size:clamp(28px,5vw,44px);margin-bottom:12px}
 .son p{color:#a3a29c;margin:0 auto 26px;max-width:520px}
 .son .dugme{background:#fff;color:var(--ink)}
+.son-dugme{flex-wrap:wrap;gap:4px 10px;padding:14px 26px;text-align:center}
+.son-dugme span{white-space:nowrap;font-weight:500;opacity:.75}
 .kaynak{font-size:14px;color:var(--mute);padding-bottom:28px}
 .kaynak a{color:var(--mute)}
-.alt-bilgi{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+.alt-bilgi{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 .alt-bilgi a{text-decoration:none}
 .yapiskan{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;display:none}
 .yapiskan .dugme{width:100%;box-shadow:0 10px 30px -8px rgba(0,0,0,.45)}
-@media (max-width:759px){.yapiskan{display:block}body{padding-bottom:84px}}
+@media (max-width:759px){.yapiskan{display:block}body{padding-bottom:84px}.giris h1{font-size:34px;margin:16px 0 14px}.giris .alt{font-size:17px}.giris .eylem .dugme{flex:1 1 100%}.tel{width:min(300px,100%)}.son{margin:40px 0}}
+.yapiskan{transition:transform .25s ease,opacity .25s ease}.yapiskan.gizli{transform:translateY(140%);opacity:0;pointer-events:none}
 @media (min-width:760px){
-  .giris{grid-template-columns:1.25fr 1fr;padding:80px 0 88px}
+  .giris{grid-template-columns:1.25fr 1fr;padding-top:80px;padding-bottom:88px}
   .kartlar.uc{grid-template-columns:repeat(3,1fr)}
   .kartlar.iki{grid-template-columns:repeat(2,1fr)}
   .adimlar{grid-template-columns:repeat(3,1fr)}
@@ -188,7 +191,7 @@ a{color:inherit}
   <div class="son">
     <h2>Son tarihi beklemeyin</h2>
     <p>Menünüzün fotoğrafını WhatsApp'tan gönderin, ne kadar sürede hazırlanacağını ve fiyatını hemen yazalım.</p>
-    <a class="dugme" data-wa href="https://wa.me/905510319632?text=Merhaba%2C%20men%C3%BCm%C3%BCn%20i%C3%A7erik%20ve%20alerjen%20bilgisini%20haz%C4%B1rlatmak%20istiyorum.">WhatsApp'tan yazın · 0551 031 96 32</a>
+    <a class="dugme son-dugme" data-wa href="https://wa.me/905510319632?text=Merhaba%2C%20men%C3%BCm%C3%BCn%20i%C3%A7erik%20ve%20alerjen%20bilgisini%20haz%C4%B1rlatmak%20istiyorum.">WhatsApp'tan yazın <span>0551 031 96 32</span></a>
   </div>
   <p class="kaynak">Kaynaklar: Tarım ve Orman Bakanlığı Gıda ve Kontrol Genel Müdürlüğü'nün 17.06.2026 tarihli "Yönetmelik ve Kılavuz Uyum Süresi" yazısı (<a href="https://www.tesk.org.tr/resimler/2026095.pdf" rel="noopener" target="_blank">TESK 2026/95 sayılı genelge ekinde</a>) ve <a href="https://kms.kaysis.gov.tr/Home/Goster/204259" rel="noopener" target="_blank">Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği Kılavuzu</a>. Bu sayfa bilgilendirme amaçlıdır; hukuki danışmanlık değildir.</p>
 </section>
@@ -207,6 +210,15 @@ a{color:inherit}
   var fark = new Date("2027-01-01T00:00:00+03:00").getTime() - Date.now(), gun = Math.floor(fark / 864e5), s = document.getElementById("sayac");
   if (gun >= 1) { document.getElementById("gun").textContent = gun; s.hidden = false; }
   else if (fark > 0) { s.innerHTML = "<b>Bugün</b><span>son gün</span>"; s.hidden = false; }
+  // Telefonda alttaki sabit düğme: sayfadaki WhatsApp düğmeleri ekrandayken gizlenir (üst üste binmesin)
+  var y = document.querySelector(".yapiskan"), gorunen = new Set();
+  if (y && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.isIntersecting ? gorunen.add(e.target) : gorunen.delete(e.target); });
+      y.classList.toggle("gizli", gorunen.size > 0);
+    });
+    document.querySelectorAll(".eylem, .son, .alt-bilgi").forEach(function (el) { io.observe(el); });
+  }
 })();
 </script>
 </body>
